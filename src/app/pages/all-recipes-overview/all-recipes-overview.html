@@ -1,0 +1,44 @@
+<div class="all-recipes-overview-container">
+  <div class="top-bar">
+    <div class="toggle">
+      <div class="checkbox-wrapper">
+      <input
+        type="checkbox"
+        [checked]="showPrivateOnly()"
+        (change)="showPrivateOnly.set($any($event.target).checked)"
+      />
+      </div>
+      <span>Private recipes only</span>
+    </div>
+
+    <button
+      type="button"
+      class="add-button"
+      routerLink="/new"
+    >
+      + Add New
+    </button>
+  </div>
+
+  <div class="recipes-grid">
+    @for (recipe of recipes(); track recipe.id) {
+      <a
+        class="recipe-card"
+        [routerLink]="['/recipe', recipe.id]"
+      >
+        <h3 class="recipe-title">
+          {{ recipe.name }}
+        </h3>
+
+        <div class="recipe-meta">
+          <span>Prep: {{ recipe.preparationTime }}</span>
+          <span>Cook: {{ recipe.cookingTime }}</span>
+        </div>
+      </a>
+    } @empty {
+      <p class="empty-state">
+        No recipes found.
+      </p>
+    }
+  </div>
+</div>

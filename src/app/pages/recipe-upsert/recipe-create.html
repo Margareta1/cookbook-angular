@@ -1,0 +1,52 @@
+<form [formGroup]="recipeForm" (ngSubmit)="submit()">
+  <div class="form-group">
+    <label for="name">Recipe Name</label>
+    <input id="name" type="text" formControlName="name" placeholder="Enter recipe name"/>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="prepTime">Preparation Time</label>
+      <input id="prepTime" type="text" formControlName="preparationTime" placeholder="e.g. 15 min"/>
+    </div>
+    <div class="form-group">
+      <label for="cookTime">Cooking Time</label>
+      <input id="cookTime" type="text" formControlName="cookingTime" placeholder="e.g. 30 min"/>
+    </div>
+  </div>
+
+  <div class="form-group toggle-group">
+    <label for="public">Public Recipe</label>
+    <input type="checkbox" id="public" formControlName="public"/>
+  </div>
+
+  <div class="form-group list-group">
+    <label>Ingredients</label>
+    @for(ingredientCtrl of ingredientControls; track $index){
+    <div  class="list-item">
+      <input type="text" [formControl]="ingredientCtrl" placeholder="Ingredient"/>
+      <button type="button" (click)="removeIngredient($index)">Remove</button>
+    </div>
+    }
+    <button type="button" (click)="addIngredient()">Add Ingredient</button>
+  </div>
+
+  <div class="form-group list-group">
+    <label>Preparation Steps</label>
+    @for (stepCtrl of stepControls; track $index) {
+      <div class="list-item">
+        <input type="text" [formControl]="stepCtrl" placeholder="Step"/>
+        <button type="button" (click)="removeStep($index)">Remove</button>
+      </div>
+
+    }
+    <button type="button" (click)="addStep()">Add Step</button>
+  </div>
+
+  <div class="form-group actions">
+    <button type="submit">Save Recipe</button>
+    @if (formError()) {
+      <div class="form-error">{{ formError() }}</div>
+
+    }
+  </div>
+</form>

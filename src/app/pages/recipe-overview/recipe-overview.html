@@ -1,0 +1,59 @@
+ <div  class="recipe-content">
+   <button [routerLink]="'/recipes'">Back</button>
+    <header class="recipe-header">
+      <h1 class="recipe-title">
+        {{ recipe().name }}
+      </h1>
+
+      <div class="times">
+        <div>
+          <strong>Preparation time:</strong>
+          <span>{{ recipe().preparationTime }}</span>
+        </div>
+
+        <div>
+          <strong>Cooking time:</strong>
+          <span>{{ recipe().cookingTime }}</span>
+        </div>
+      </div>
+
+      <section class="ingredients">
+        <h2>Ingredients</h2>
+
+        <ul class="ingredients-list mono">
+          @for (ingredient of recipe().ingredients; track ingredient) {
+            <li>{{ ingredient }}</li>
+          }
+        </ul>
+      </section>
+
+      <section class="steps">
+        <h2>Preparation steps</h2>
+
+        <ol class="steps-list">
+          @for (step of recipe().steps; track $index) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+      </section>
+    </header>
+  </div>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="download-btn"
+      (click)="downloadFullRecipePdf()"
+    >
+      Download recipe (PDF)
+    </button>
+
+    <button
+      type="button"
+      class="download-btn mono"
+      (click)="downloadIngredientsPdf()"
+    >
+      Download ingredients (PDF)
+    </button>
+  </div>
+

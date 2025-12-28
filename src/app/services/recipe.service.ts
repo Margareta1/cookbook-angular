@@ -1,0 +1,54 @@
+import { Injectable } from '@angular/core';
+import { collection, getDocs, addDoc, query, where } from 'firebase/firestore';
+import { Recipe } from '../model/recipe';
+import { firestore } from '../../firebase.config';
+
+@Injectable({ providedIn: 'root' })
+export class RecipeService {
+  private coll = collection(firestore, 'recipes');
+
+  async fetchAll(): Promise<Recipe[]> {
+    try {
+      const snapshot = await getDocs(this.coll);
+      return snapshot.docs.map(doc => {
+        const data = doc.data() as Recipe;
+        data.id = doc.id
+        return data;
+      });
+    } catch (error) {
+      console.error('Error fetching recipes:', error);
+      throw new Error('Failed to fetch recipes.');
+    }
+  }
+
+  async save(recipe: Recipe): Promise<string> {
+    try {
+      const docRef = await addDoc(this.coll, recipe);
+      return docRef.id;
+    } catch (error) {
+      throw new Error('Failed to save recipe.');
+    }
+  }
+
+  async searchByIngredients(ings: string[]): Promise<Recipe[]> {
+    try {
+      const q = query(
+        this.coll,
+        where(
+          'ingredients',
+          'array-contains-any',
+          ings.map(i => i.toLowerCase())
+        )
+      );
+      const snap = await getDocs(q);
+      return snap.docs.map(doc => {
+        const data = doc.data() as Recipe;
+        data.id = doc.id; // include the ID
+        return data;
+      });
+    } catch (error) {
+      console.error('Error searching recipes:', error);
+      throw new Error('Failed to search recipes.');
+    }
+  }
+}
