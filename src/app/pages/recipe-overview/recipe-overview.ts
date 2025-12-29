@@ -1,33 +1,44 @@
-import { Component, signal } from '@angular/core';
-import { Recipe } from '../../model/recipe';
+import { Component, signal, inject, effect } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
-import {RouterLink} from '@angular/router';
+import { Recipe } from '../../model/recipe';
+import { RecipeService } from '../../services/recipe.service';
 
 @Component({
   selector: 'app-recipe-overview',
   standalone: true,
   templateUrl: './recipe-overview.html',
   styleUrl: './recipe-overview.scss',
-  imports: [
-    RouterLink
-  ]
+  imports: [RouterLink],
 })
 export class RecipeOverview {
-  recipe = signal<Recipe>({
-    id: "1",
-    name: "Sarma",
-    preparationTime: "30min",
-    cookingTime: "3h",
-    ingredients: ['kupus', 'meso'],
-    steps: ['napuni kupus mesom', 'stavi u lonac i kuhaj']
-  } as Recipe);
+  private readonly route = inject(ActivatedRoute);
+  private readonly recipeService = inject(RecipeService);
+
+  recipe = signal<Recipe | null>(null);
+
+  constructor() {
+    effect(() => {
+      const id = this.route.snapshot.paramMap.get('id');
+      console.log("recipe id", id)
+      if (id) {
+        this.loadRecipe(id);
+      }
+    });
+  }
+
+  async loadRecipe(id: string) {
+    const recipe = await this.recipeService.fetchById(id);
+    if (recipe) {
+      this.recipe.set(recipe);
+    }
+  }
 
   downloadFullRecipePdf(): void {
     const recipe = this.recipe();
-    if (!recipe.name) return;
+    if (!recipe) return;
 
     const pdf = new jsPDF();
-
     const pageHeight = pdf.internal.pageSize.getHeight();
     const lineHeight = 8;
     const indent = 10;
@@ -38,8 +49,6 @@ export class RecipeOverview {
     pdf.text(recipe.name, 10, y);
     y += 12;
 
-    // Section titles: font-weight 500 → bold, size 16
-    pdf.setFont('courier', 'bold');
     pdf.setFontSize(16);
     pdf.text('Times:', 10, y);
     y += 10;
@@ -58,8 +67,7 @@ export class RecipeOverview {
 
     pdf.setFont('courier', 'normal');
     pdf.setFontSize(14);
-
-    recipe.ingredients.forEach((ing) => {
+    recipe.ingredients.forEach(ing => {
       if (y > pageHeight - 20) { pdf.addPage(); y = 20; }
       pdf.text(`• ${ing}`, indent, y);
       y += lineHeight;
@@ -74,10 +82,9 @@ export class RecipeOverview {
 
     pdf.setFont('courier', 'normal');
     pdf.setFontSize(14);
-
-    recipe.steps.forEach((step, index) => {
+    recipe.steps.forEach((step, i) => {
       if (y > pageHeight - 20) { pdf.addPage(); y = 20; }
-      pdf.text(`${index + 1}. ${step}`, indent, y);
+      pdf.text(`${i + 1}. ${step}`, indent, y);
       y += lineHeight;
     });
 
@@ -86,18 +93,17 @@ export class RecipeOverview {
 
   downloadIngredientsPdf(): void {
     const recipe = this.recipe();
-    if (!recipe.name) return;
+    if (!recipe) return;
 
     const pdf = new jsPDF();
-
     pdf.setFont('courier', 'normal');
     pdf.setFontSize(14);
     pdf.text(recipe.name, 10, 15);
 
-    pdf.setFontSize(12);
     let y = 30;
+    pdf.setFontSize(12);
 
-    recipe.ingredients.forEach((ing) => {
+    recipe.ingredients.forEach(ing => {
       if (y > 280) { pdf.addPage(); y = 20; }
       pdf.text(`• ${ing}`, 10, y);
       y += 7;

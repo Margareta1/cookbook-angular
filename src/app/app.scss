@@ -20,3 +20,10 @@
     box-shadow: rgba(99, 99, 99, 0.2) 0 2px 8px 0;
   }
 }
+
+@media screen and (max-width: 768px){
+  .inner-container{
+    margin: 0.5rem !important;
+    padding: 1rem !important;
+  }
+}

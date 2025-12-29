@@ -1,5 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../model/recipe';
 
 @Component({
@@ -7,38 +9,52 @@ import { Recipe } from '../../model/recipe';
   standalone: true,
   templateUrl: './smart-search.html',
   styleUrls: ['./smart-search.scss'],
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
 })
 export class SmartSearch {
-  allRecipes = signal<Recipe[]>([
-    { id: "1", name: 'Pasta', preparationTime: '10 min', cookingTime: '20 min', ingredients: ['pasta', 'tomato', 'cheese'], steps: ['Boil pasta', 'Add sauce'], public: true },
-    { id: "2", name: 'Salad', preparationTime: '5 min', cookingTime: '0 min', ingredients: ['lettuce', 'tomato', 'cucumber'], steps: ['Mix veggies'], public: false },
-  ]);
+  private readonly recipeService = inject(RecipeService);
 
   searchForm = new FormGroup({
     ingredientInput: new FormControl(''),
-    showPublic: new FormControl(true),
+    showPublic: new FormControl(false),
   });
 
   ingredientsInput = signal<string[]>([]);
+  allRecipes = signal<Recipe[]>([]);
+  showPublic = signal(false);
+
+  constructor() {
+    this.loadAllRecipes();
+
+    this.searchForm.controls.showPublic.valueChanges.subscribe(value => {
+      this.showPublic.set(!!value);
+    });
+  }
+
+  async loadAllRecipes() {
+    const recipes = await this.recipeService.fetchAll();
+    this.allRecipes.set(recipes);
+  }
 
   updateIngredients() {
     const value = this.searchForm.value.ingredientInput || '';
     this.ingredientsInput.set(
-      value.split(',').map(i => i.trim().toLowerCase()).filter(i => i)
+      value
+        .split(',')
+        .map(i => i.trim().toLowerCase())
+        .filter(Boolean)
     );
   }
 
   filteredRecipes = computed(() => {
     const ingredients = this.ingredientsInput();
-    const showPublic = this.searchForm.value.showPublic;
+    const showPublic = this.showPublic();
+    const recipes = this.allRecipes();
 
-    if (!ingredients.length && showPublic) {
-      return this.allRecipes();
-    }
-
-    return this.allRecipes().filter(recipe => {
+    return recipes.filter(recipe => {
       if (!showPublic && recipe.public) return false;
+
+      if (!ingredients.length) return true;
 
       return ingredients.every(inputIng =>
         recipe.ingredients.some(recipeIng =>

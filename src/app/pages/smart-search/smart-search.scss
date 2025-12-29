@@ -1,0 +1,84 @@
+.smart-search-container {
+  ul{
+    display: flex;
+    flex-direction: column;
+    gap:1rem;
+
+    li{
+      cursor: pointer;
+    }
+  }
+
+  .checkbox-wrapper {
+    input[type="checkbox"] {
+      visibility: hidden;
+      display: none;
+    }
+
+    *, ::after, ::before {
+      box-sizing: border-box;
+    }
+
+    position: relative;
+    display: block;
+    overflow: hidden;
+
+    .check {
+      width: 50px;
+      height: 50px;
+      position: absolute;
+      opacity: 0;
+    }
+
+    .label svg {
+      vertical-align: middle;
+    }
+
+    .path1 {
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      transition: .5s all;
+    }
+
+    .check:checked + label svg g path {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .ingredients-input-container {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+
+    input#ingredientInput {
+      width: 200px;
+      height: 40px;
+      border-radius: 5px;
+      border: 2px solid #323232;
+      background-color: white;
+      box-shadow: 4px 4px #323232;
+      font-size: 15px;
+      font-weight: 600;
+      color: #323232;
+      padding: 5px 10px;
+      outline: none;
+      flex:1;
+
+      &::placeholder {
+        color: var(--font-color-sub);
+        opacity: 0.8;
+      }
+
+      &:focus {
+        border: 2px solid #5E5DF0;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .ingredients-input-container {
+    flex-direction: column;
+  }
+}

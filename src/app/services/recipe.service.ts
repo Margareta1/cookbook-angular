@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { collection, getDocs, addDoc, query, where } from 'firebase/firestore';
+import { collection, getDocs, addDoc, query, where, doc, getDoc } from 'firebase/firestore';
 import { Recipe } from '../model/recipe';
 import { firestore } from '../../firebase.config';
 
@@ -49,6 +49,22 @@ export class RecipeService {
     } catch (error) {
       console.error('Error searching recipes:', error);
       throw new Error('Failed to search recipes.');
+    }
+  }
+
+  async fetchById(id: string): Promise<Recipe | null> {
+    try {
+      const docRef = doc(firestore, 'recipes', id);
+      const snap = await getDoc(docRef);
+
+      if (!snap.exists()) return null;
+
+      const data = snap.data() as Recipe;
+      data.id = snap.id;
+      return data;
+    } catch (error) {
+      console.error('Error fetching recipe by id:', error);
+      throw new Error('Failed to fetch recipe.');
     }
   }
 }

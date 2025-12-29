@@ -1,48 +1,51 @@
  <div  class="recipe-content">
-   <button [routerLink]="'/recipes'">Back</button>
-    <header class="recipe-header">
-      <h1 class="recipe-title">
-        {{ recipe().name }}
-      </h1>
+   <button [routerLink]="'/recipes'" class="back-button">Back</button>
+   @if(recipe()){
+     <div>
+       <h1 class="recipe-title">
+         {{ recipe()?.name }}
+       </h1>
 
-      <div class="times">
-        <div>
-          <strong>Preparation time:</strong>
-          <span>{{ recipe().preparationTime }}</span>
-        </div>
+       <div class="times">
+         <div>
+           <strong>Preparation time: </strong>
+           <span>{{ recipe()?.preparationTime }}</span>
+         </div>
 
-        <div>
-          <strong>Cooking time:</strong>
-          <span>{{ recipe().cookingTime }}</span>
-        </div>
-      </div>
+         <div>
+           <strong>Cooking time: </strong>
+           <span>{{ recipe()?.cookingTime }}</span>
+         </div>
+       </div>
 
-      <section class="ingredients">
-        <h2>Ingredients</h2>
+       <section class="ingredients">
+         <h2>Ingredients</h2>
 
-        <ul class="ingredients-list mono">
-          @for (ingredient of recipe().ingredients; track ingredient) {
-            <li>{{ ingredient }}</li>
-          }
-        </ul>
-      </section>
+         <ul class="ingredients-list mono">
+           @for (ingredient of recipe()?.ingredients; track ingredient) {
+             <li>{{ ingredient }}</li>
+           }
+         </ul>
+       </section>
 
-      <section class="steps">
-        <h2>Preparation steps</h2>
+       <section class="steps">
+         <h2>Preparation steps</h2>
 
-        <ol class="steps-list">
-          @for (step of recipe().steps; track $index) {
-            <li>{{ step }}</li>
-          }
-        </ol>
-      </section>
-    </header>
+         <ol class="steps-list">
+           @for (step of recipe()?.steps; track $index) {
+             <li>{{ step }}</li>
+           }
+         </ol>
+       </section>
+     </div>
+
+   }
   </div>
 
   <div class="actions">
     <button
       type="button"
-      class="download-btn"
+      class="button-primary"
       (click)="downloadFullRecipePdf()"
     >
       Download recipe (PDF)
@@ -50,7 +53,7 @@
 
     <button
       type="button"
-      class="download-btn mono"
+      class="button-primary"
       (click)="downloadIngredientsPdf()"
     >
       Download ingredients (PDF)
