@@ -1,0 +1,9 @@
+@let alert = alert$ | async;
+@if (alert) {
+  <div class="alert-container">
+    <div class="alert" [ngClass]="alert.type">
+      <span>{{ alert.text }}</span>
+      <button class="close-btn" (click)="close()">×</button>
+    </div>
+  </div>
+}

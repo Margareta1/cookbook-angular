@@ -1,9 +1,11 @@
-<form [formGroup]="recipeForm" (ngSubmit)="submit()">
-  <div class="form-group">
-    <label for="name">Recipe Name</label>
-    <input id="name" type="text" formControlName="name" placeholder="Enter recipe name"/>
-  </div>
-  <div class="form-row">
+<div class="create-recipe-container">
+  <button [routerLink]="'/recipes'" class="back-button">Back</button>
+
+  <form [formGroup]="recipeForm" (ngSubmit)="submit()">
+    <div class="form-group">
+      <label for="name">Recipe Name</label>
+      <input id="name" type="text" formControlName="name" placeholder="Enter recipe name"/>
+    </div>
     <div class="form-group">
       <label for="prepTime">Preparation Time</label>
       <input id="prepTime" type="text" formControlName="preparationTime" placeholder="e.g. 15 min"/>
@@ -12,41 +14,53 @@
       <label for="cookTime">Cooking Time</label>
       <input id="cookTime" type="text" formControlName="cookingTime" placeholder="e.g. 30 min"/>
     </div>
-  </div>
 
-  <div class="form-group toggle-group">
-    <label for="public">Public Recipe</label>
-    <input type="checkbox" id="public" formControlName="public"/>
-  </div>
-
-  <div class="form-group list-group">
-    <label>Ingredients</label>
-    @for(ingredientCtrl of ingredientControls; track $index){
-    <div  class="list-item">
-      <input type="text" [formControl]="ingredientCtrl" placeholder="Ingredient"/>
-      <button type="button" (click)="removeIngredient($index)">Remove</button>
+    <div class="checkbox-wrapper">
+      <input type="checkbox" class="check" id="check" formControlName="public"/>
+      <label for="check" class="label">
+        <span>Public recipe</span>
+        <svg viewBox="0 0 65 65" height="30" width="30">
+          <rect x="7" y="7" width="50" height="50" stroke="black" fill="none"/>
+          <g transform="translate(-23,-967.36216)" id="layer1-60">
+            <path id="path4146" d="m 55,978 c -73,19 46,71 15,2 C 60,959 13,966 30,1007 c 12,30 61,13 46,-23"
+                  fill="none" stroke="black" stroke-width="3" class="path1"/>
+          </g>
+        </svg>
+      </label>
     </div>
-    }
-    <button type="button" (click)="addIngredient()">Add Ingredient</button>
-  </div>
 
-  <div class="form-group list-group">
-    <label>Preparation Steps</label>
-    @for (stepCtrl of stepControls; track $index) {
-      <div class="list-item">
-        <input type="text" [formControl]="stepCtrl" placeholder="Step"/>
-        <button type="button" (click)="removeStep($index)">Remove</button>
+    <div class="form-group">
+      <label>Ingredients</label>
+      <div class="list-group">
+      @for (ingredientCtrl of ingredientControls; track $index) {
+        <div class="list-item">
+          <input type="text" [formControl]="ingredientCtrl" placeholder="Ingredient"/>
+          <button type="button" class="button-secondary" (click)="removeIngredient($index)">Remove</button>
+        </div>
+      }
       </div>
+      <button type="button" class="button-secondary" (click)="addIngredient()">Add ingredient</button>
+    </div>
 
-    }
-    <button type="button" (click)="addStep()">Add Step</button>
-  </div>
+    <div class="form-group">
+      <label>Preparation steps</label>
+      <div class="list-group">
+        @for (stepCtrl of stepControls; track $index) {
+          <div class="list-item">
+            <input type="text" [formControl]="stepCtrl" placeholder="Step"/>
+            <button type="button" class="button-secondary" (click)="removeStep($index)">Remove</button>
+          </div>
 
-  <div class="form-group actions">
-    <button type="submit">Save Recipe</button>
-    @if (formError()) {
-      <div class="form-error">{{ formError() }}</div>
+        }
+      </div>
+      <button type="button" class="button-secondary" (click)="addStep()">Add step</button>
+    </div>
 
-    }
-  </div>
-</form>
+    <div class="actions">
+      <button type="submit" class="button-primary">Save</button>
+      @if (formError()) {
+        <div class="error">{{ formError() }}</div>
+      }
+    </div>
+  </form>
+</div>

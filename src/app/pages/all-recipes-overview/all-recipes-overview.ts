@@ -2,6 +2,7 @@ import {Component, OnInit, signal, inject, effect} from '@angular/core';
 import {Recipe} from '../../model/recipe';
 import {RouterLink} from '@angular/router';
 import {RecipeService} from '../../services/recipe.service';
+import {LoadingService} from '../../services/loading.service';
 
 @Component({
   selector: 'app-all-recipes-overview',
@@ -13,6 +14,7 @@ import {RecipeService} from '../../services/recipe.service';
 })
 export class AllRecipesOverview implements OnInit {
   private readonly recipeService = inject(RecipeService);
+  private readonly loadingService = inject(LoadingService);
   showPrivateOnly = signal(false);
   recipes = signal<Recipe[]>([]);
 
@@ -30,6 +32,8 @@ export class AllRecipesOverview implements OnInit {
   }
 
   async ngOnInit() {
+    this.loadingService.show();
     this.recipes.set(await this.recipeService.fetchAll());
+    this.loadingService.hide();
   }
 }

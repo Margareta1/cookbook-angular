@@ -3,10 +3,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
 import { Recipe } from '../../model/recipe';
 import { RecipeService } from '../../services/recipe.service';
+import {LoadingService} from '../../services/loading.service';
 
 @Component({
   selector: 'app-recipe-overview',
-  standalone: true,
   templateUrl: './recipe-overview.html',
   styleUrl: './recipe-overview.scss',
   imports: [RouterLink],
@@ -14,13 +14,13 @@ import { RecipeService } from '../../services/recipe.service';
 export class RecipeOverview {
   private readonly route = inject(ActivatedRoute);
   private readonly recipeService = inject(RecipeService);
+  private readonly loadingService = inject(LoadingService);
 
   recipe = signal<Recipe | null>(null);
 
   constructor() {
     effect(() => {
       const id = this.route.snapshot.paramMap.get('id');
-      console.log("recipe id", id)
       if (id) {
         this.loadRecipe(id);
       }
@@ -28,13 +28,16 @@ export class RecipeOverview {
   }
 
   async loadRecipe(id: string) {
+    this.loadingService.show();
     const recipe = await this.recipeService.fetchById(id);
+    this.loadingService.hide();
     if (recipe) {
       this.recipe.set(recipe);
     }
   }
 
   downloadFullRecipePdf(): void {
+    this.loadingService.show();
     const recipe = this.recipe();
     if (!recipe) return;
 
@@ -89,9 +92,11 @@ export class RecipeOverview {
     });
 
     pdf.save(`${recipe.name}-recipe.pdf`);
+    this.loadingService.hide();
   }
 
   downloadIngredientsPdf(): void {
+    this.loadingService.show();
     const recipe = this.recipe();
     if (!recipe) return;
 
@@ -110,5 +115,6 @@ export class RecipeOverview {
     });
 
     pdf.save(`${recipe.name}-ingredients.pdf`);
+    this.loadingService.hide();
   }
 }

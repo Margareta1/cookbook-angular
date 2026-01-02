@@ -2,48 +2,40 @@
   <div class="top-bar">
     <div class="toggle">
       <div class="checkbox-wrapper">
-      <input
-        type="checkbox"
-        [checked]="showPrivateOnly()"
-        (change)="showPrivateOnly.set($any($event.target).checked)"
-      />
+        <input
+          type="checkbox"
+          [checked]="showPrivateOnly()"
+          (change)="showPrivateOnly.set($any($event.target).checked)"
+        />
       </div>
       <span>Private recipes only</span>
     </div>
 
     <div class="button-container">
-
-    <button
-      type="button"
-      class="add-button"
-      routerLink="/new"
-    >
-      Add new
-    </button>
-    <button
-      type="button"
-      class="add-button"
-      routerLink="/search"
-    >
-      Search
-    </button>
+      <button
+        type="button"
+        class="add-button"
+        routerLink="/new"
+      >
+        Add new
+      </button>
+      <button
+        type="button"
+        class="add-button"
+        routerLink="/search"
+      >
+        Search
+      </button>
     </div>
   </div>
 
   <div>
     @for (recipe of recipes(); track recipe.id) {
-      <a
-        class="recipe-card"
-        [routerLink]="['/recipe', recipe.id]"
-      >
-        <h3 class="recipe-title">
-          {{ recipe.name }}
-        </h3>
+      <a [routerLink]="['/recipe', recipe.id]">
+        <h3>{{ recipe.name }}</h3>
       </a>
     } @empty {
-      <p class="empty-state">
-        No recipes found.
-      </p>
+      <p>No recipes found.</p>
     }
   </div>
 </div>

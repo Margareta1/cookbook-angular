@@ -3,16 +3,17 @@ import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../model/recipe';
+import {LoadingService} from '../../services/loading.service';
 
 @Component({
   selector: 'app-smart-search',
-  standalone: true,
   templateUrl: './smart-search.html',
   styleUrls: ['./smart-search.scss'],
   imports: [ReactiveFormsModule, RouterLink],
 })
 export class SmartSearch {
   private readonly recipeService = inject(RecipeService);
+  private readonly loadingService = inject(LoadingService);
 
   searchForm = new FormGroup({
     ingredientInput: new FormControl(''),
@@ -32,7 +33,9 @@ export class SmartSearch {
   }
 
   async loadAllRecipes() {
+    this.loadingService.show();
     const recipes = await this.recipeService.fetchAll();
+    this.loadingService.hide();
     this.allRecipes.set(recipes);
   }
 

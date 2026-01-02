@@ -2,16 +2,20 @@ import { Component, signal, inject } from '@angular/core';
 import { FormGroup, FormControl, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Recipe } from '../../model/recipe';
 import { RecipeService } from '../../services/recipe.service';
+import {RouterLink} from '@angular/router';
+import {AlertService} from '../../services/alert.service';
+import {LoadingService} from '../../services/loading.service';
 
 @Component({
   selector: 'app-recipe-create',
-  standalone: true,
   templateUrl: './recipe-create.html',
   styleUrls: ['./recipe-create.scss'],
-  imports: [ReactiveFormsModule]
+  imports: [ReactiveFormsModule, RouterLink]
 })
 export class RecipeCreate {
   private readonly recipeService = inject(RecipeService);
+  private readonly alertService = inject(AlertService);
+  private readonly loadingService = inject(LoadingService);
 
   recipeForm = new FormGroup({
     name: new FormControl('', Validators.required),
@@ -52,7 +56,6 @@ export class RecipeCreate {
   }
 
   async submit() {
-    console.log('Submit triggered!');
     this.formError.set('');
 
     if (this.recipeForm.invalid) {
@@ -75,15 +78,16 @@ export class RecipeCreate {
     };
 
     try {
-      const newId = await this.recipeService.save(recipe);
+      this.loadingService.show();
+      await this.recipeService.save(recipe);
+      this.loadingService.hide();
       this.formError.set('');
-      console.log('Recipe saved successfully! ID:', newId);
-      alert('Recipe saved successfully!');
+      this.alertService.success("Recipe created successfully.");
       this.recipeForm.reset();
       this.ingredients().clear();
       this.steps().clear();
     } catch (error) {
-      console.error('Error saving recipe:', error);
+      this.alertService.error("Error creating recipe.");
       this.formError.set('Error saving recipe. Please try again.');
     }
   }

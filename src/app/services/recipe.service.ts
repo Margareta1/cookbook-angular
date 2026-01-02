@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import { collection, getDocs, addDoc, query, where, doc, getDoc } from 'firebase/firestore';
 import { Recipe } from '../model/recipe';
 import { firestore } from '../../firebase.config';
+import {AlertService} from './alert.service';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
+  private readonly alertService = inject(AlertService);
   private coll = collection(firestore, 'recipes');
 
   async fetchAll(): Promise<Recipe[]> {
@@ -16,8 +18,8 @@ export class RecipeService {
         return data;
       });
     } catch (error) {
-      console.error('Error fetching recipes:', error);
-      throw new Error('Failed to fetch recipes.');
+this.alertService.error("Failed to fetch recipe");
+throw new Error('Failed to fetch recipes.');
     }
   }
 
@@ -43,11 +45,11 @@ export class RecipeService {
       const snap = await getDocs(q);
       return snap.docs.map(doc => {
         const data = doc.data() as Recipe;
-        data.id = doc.id; // include the ID
+        data.id = doc.id;
         return data;
       });
     } catch (error) {
-      console.error('Error searching recipes:', error);
+      this.alertService.error("Failed to search recipes.");
       throw new Error('Failed to search recipes.');
     }
   }
@@ -63,7 +65,7 @@ export class RecipeService {
       data.id = snap.id;
       return data;
     } catch (error) {
-      console.error('Error fetching recipe by id:', error);
+      this.alertService.error("Failed to fetch recipe.");
       throw new Error('Failed to fetch recipe.');
     }
   }
