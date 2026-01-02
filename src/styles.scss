@@ -137,18 +137,13 @@
 }
 
 .checkbox-wrapper {
-  input[type="checkbox"] {
-    visibility: hidden;
-    display: none;
-  }
+  position: relative;
+  display: block;
+  overflow: hidden;
 
   *, ::after, ::before {
     box-sizing: border-box;
   }
-
-  position: relative;
-  display: block;
-  overflow: hidden;
 
   .check {
     width: 50px;
